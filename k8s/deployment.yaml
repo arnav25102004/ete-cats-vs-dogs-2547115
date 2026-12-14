@@ -17,6 +17,7 @@ spec:
     metadata:
       labels: {app: cats-vs-dogs, owner: arnav-narula, roll-no: "2547115"}
     spec:
+      enableServiceLinks: false
       terminationGracePeriodSeconds: 30
       securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000}
       topologySpreadConstraints:

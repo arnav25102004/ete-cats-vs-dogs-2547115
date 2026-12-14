@@ -27,7 +27,7 @@ const mem = { cat: 0, dog: 0, log: [], matchups: [] };
 let redis = null;
 if (process.env.REDIS_HOST) {
   const Redis = require('ioredis');
-  redis = new Redis({ host: process.env.REDIS_HOST, port: +(process.env.REDIS_PORT || 6379), password: redisPass,
+  redis = new Redis({ host: process.env.REDIS_HOST, port: Number(process.env.REDIS_PORT) || 6379, password: redisPass,
     maxRetriesPerRequest: 2, retryStrategy: (n) => Math.min(n * 200, 2000) });
   redis.on('error', () => {});
 }
