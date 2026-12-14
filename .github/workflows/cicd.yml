@@ -1,0 +1,116 @@
+name: CI-CD
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: arnavnarula25/ete-cats-vs-dogs
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npm test
+        working-directory: app
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      short: ${{ steps.meta.outputs.short }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          echo "version=$(node -p "require('./app/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Build image
+        run: |
+          docker build --build-arg APP_VERSION=${{ steps.meta.outputs.version }} \
+            --build-arg GIT_COMMIT=${{ steps.meta.outputs.short }} \
+            -t "$IMAGE:${{ steps.meta.outputs.version }}" -t "$IMAGE:sha-${{ steps.meta.outputs.short }}" app
+      - name: Smoke test /health
+        run: |
+          docker run -d --name smoke -p 3000:3000 "$IMAGE:sha-${{ steps.meta.outputs.short }}"
+          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://localhost:3000/health
+          docker rm -f smoke
+      - name: Save image
+        run: docker save "$IMAGE" | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+      - run: docker load -i image.tar.gz
+      - uses: docker/login-action@v3
+        with:
+          username: arnavnarula25
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push tags
+        run: |
+          docker push "$IMAGE:${{ needs.build.outputs.version }}"
+          docker push "$IMAGE:sha-${{ needs.build.outputs.short }}"
+
+  deploy:
+    needs: [build, publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      TAG: sha-${{ needs.build.outputs.short }}
+      SHORT: ${{ needs.build.outputs.short }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+      - uses: helm/kind-action@v1
+      - name: Create namespace and secret
+        run: |
+          kubectl create namespace cvd-helm
+          PASS=$(openssl rand -hex 16)
+          echo "::add-mask::$PASS"
+          kubectl -n cvd-helm create secret generic redis-auth --from-literal=password="$PASS"
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install arnav-cvd helm/cats-vs-dogs -n cvd-helm \
+            --set image.tag="$TAG" --set service.type=ClusterIP \
+            --rollback-on-failure --timeout 5m
+      - name: Deployment evidence
+        run: |
+          kubectl -n cvd-helm rollout status deployment/arnav-cvd-app --timeout=180s
+          helm history arnav-cvd -n cvd-helm
+          kubectl -n cvd-helm get pods -o wide
+          kubectl -n cvd-helm get deployment arnav-cvd-app -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
+      - name: Verify running commit
+        run: |
+          kubectl -n cvd-helm port-forward svc/arnav-cvd-app 8089:8089 &
+          INFO=$(curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://localhost:8089/api/info)
+          echo "$INFO"
+          echo "$INFO" | jq -e --arg c "$SHORT" '.commit == $c'
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl -n cvd-helm get all
+          kubectl -n cvd-helm describe pods
