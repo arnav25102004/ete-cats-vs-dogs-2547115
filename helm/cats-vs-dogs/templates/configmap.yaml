@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: "{{ .Release.Name }}-config"}
+data:
+  APP_TITLE: {{ .Values.config.title | quote }}
+  BANNER_TEXT: {{ .Values.config.banner | quote }}
+  THEME: {{ .Values.config.theme | quote }}

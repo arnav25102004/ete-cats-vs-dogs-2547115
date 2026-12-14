@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: "{{ .Release.Name }}-app"}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: {matchLabels: {app: "{{ .Release.Name }}-app"}}
+  template:
+    metadata:
+      labels: {app: "{{ .Release.Name }}-app"}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      enableServiceLinks: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{containerPort: 3000}]
+          envFrom: [{configMapRef: {name: "{{ .Release.Name }}-config"}}]
+          env:
+            - {name: REDIS_HOST, value: redis}
+            - {name: REDIS_PASSWORD_FILE, value: /run/secrets/redis/password}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe: {httpGet: {path: /ready, port: 3000}, periodSeconds: 3}
+          volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+      volumes: [{name: redis-auth, secret: {secretName: "{{ .Values.existingSecret }}"}}]

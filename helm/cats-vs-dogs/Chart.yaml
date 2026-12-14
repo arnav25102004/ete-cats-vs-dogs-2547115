@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cats-vs-dogs
+description: Arnav's Cats vs Dogs Arena (MCA 2547115)
+version: 0.1.0
+appVersion: "2.0.0"

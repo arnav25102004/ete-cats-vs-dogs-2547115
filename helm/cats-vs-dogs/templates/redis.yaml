@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis, owner: arnav-narula, roll-no: "2547115"}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999}
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 6379}]
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 64Mi}
+          command: [sh, -c, 'exec redis-server --requirepass "$(cat /run/secrets/redis/password)"']
+          volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+          readinessProbe:
+            exec: {command: [sh, -c, 'REDISCLI_AUTH="$(cat /run/secrets/redis/password)" redis-cli ping | grep -q PONG']}
+            timeoutSeconds: 5
+            periodSeconds: 5
+      volumes: [{name: redis-auth, secret: {secretName: "{{ .Values.existingSecret }}"}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379, targetPort: 6379}]

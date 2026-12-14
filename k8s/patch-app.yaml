@@ -1,0 +1,11 @@
+# Patch for deployment.yaml: ConfigMap as env vars, Secret as a read-only file
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          envFrom: [{configMapRef: {name: cvd-config}}]
+          env:
+            - {name: REDIS_PASSWORD_FILE, value: /run/secrets/redis/password}
+          volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+      volumes: [{name: redis-auth, secret: {secretName: redis-auth}}]

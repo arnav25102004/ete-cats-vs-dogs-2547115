@@ -1,0 +1,12 @@
+image:
+  repository: arnavnarula25/ete-cats-vs-dogs
+  tag: "2.0.0"
+  pullPolicy: Always
+replicas: 2
+config:
+  title: "Arnav's Cats vs Dogs Arena"
+  banner: "Deployed with Helm - MCA 2547115"
+  theme: midnight
+existingSecret: redis-auth
+service:
+  port: 8089

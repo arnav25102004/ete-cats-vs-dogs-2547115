@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: cvd-config, namespace: cvd-arnav}
+data:
+  APP_TITLE: "Arnav's Cats vs Dogs Arena"
+  BANNER_TEXT: "Voting is open - MCA 2547115"
+  THEME: "midnight"

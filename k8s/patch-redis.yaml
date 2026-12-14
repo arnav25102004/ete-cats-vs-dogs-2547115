@@ -1,0 +1,12 @@
+# Patch for redis.yaml: require the password from the Secret
+spec:
+  template:
+    spec:
+      containers:
+        - name: redis
+          command: [sh, -c, 'exec redis-server --requirepass "$(cat /run/secrets/redis/password)"']
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'REDISCLI_AUTH="$(cat /run/secrets/redis/password)" redis-cli ping | grep -q PONG']
+          volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+      volumes: [{name: redis-auth, secret: {secretName: redis-auth}}]

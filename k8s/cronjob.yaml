@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: trim-votes-log, namespace: cvd-arnav}
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: trim
+              image: redis:7-alpine
+              imagePullPolicy: IfNotPresent
+              command:
+                - sh
+                - -c
+                - |
+                  export REDISCLI_AUTH="$(cat /run/secrets/redis/password)"
+                  echo "votes:log before: $(redis-cli -h redis LLEN votes:log)"
+                  redis-cli -h redis LTRIM votes:log -20 -1
+                  echo "votes:log after: $(redis-cli -h redis LLEN votes:log)"
+              volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+          volumes: [{name: redis-auth, secret: {secretName: redis-auth}}]

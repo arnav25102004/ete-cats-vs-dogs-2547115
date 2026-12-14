@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: seed-matchups, namespace: cvd-arnav}
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              export REDISCLI_AUTH="$(cat /run/secrets/redis/password)"
+              redis-cli -h redis DEL matchups
+              redis-cli -h redis RPUSH matchups "Nap champion: who sleeps better?" "Best companion for a rainy day" "Zoomies vs. knocking things off shelves"
+              redis-cli -h redis LRANGE matchups 0 -1
+          volumeMounts: [{name: redis-auth, mountPath: /run/secrets/redis, readOnly: true}]
+      volumes: [{name: redis-auth, secret: {secretName: redis-auth}}]
