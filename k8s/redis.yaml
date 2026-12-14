@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: cvd-arnav
+  labels: {app: redis, owner: arnav-narula, roll-no: "2547115"}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis, owner: arnav-narula, roll-no: "2547115"}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 999, runAsGroup: 999}
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 6379}]
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          readinessProbe:
+            exec: {command: [redis-cli, ping]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: cvd-arnav
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379, targetPort: 6379}]

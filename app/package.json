@@ -1,0 +1,1 @@
+{"name":"cats-vs-dogs-arena","version":"2.0.0","private":true,"main":"server.js","scripts":{"start":"node server.js","test":"node --test"},"dependencies":{"express":"^4.19.2","ioredis":"^5.4.1","prom-client":"^15.1.3"}}

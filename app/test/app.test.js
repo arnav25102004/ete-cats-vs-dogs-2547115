@@ -1,0 +1,11 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { app } = require('../server');
+let srv, base;
+test.before(() => new Promise((r) => { srv = app.listen(0, () => { base = 'http://127.0.0.1:' + srv.address().port; r(); }); }));
+test.after(() => srv.close());
+const post = (b) => fetch(base + '/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+test('health', async () => { const r = await fetch(base + '/health'); assert.strictEqual(r.status, 200); });
+test('info', async () => { const j = await (await fetch(base + '/api/info')).json(); assert.strictEqual(j.rollNo, '2547115'); assert.ok(j.pod); });
+test('vote', async () => { const r = await post({ choice: 'cat' }); assert.strictEqual(r.status, 200); const s = await (await fetch(base + '/api/score')).json(); assert.strictEqual(s.cat, 1); });
+test('invalid vote 400', async () => { assert.strictEqual((await post({ choice: 'fish' })).status, 400); });

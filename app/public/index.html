@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cats vs Dogs Arena</title>
+<style>
+:root{--bg:#f6efe2;--ink:#2b2118;--card:#fffaf0;--line:#2b2118;--cat:#e8833a;--dog:#3b7a9e;--mut:#7a6a58;--shadow:#2b2118}
+body[data-theme=midnight]{--bg:#0b1020;--ink:#e8ecff;--card:#141b34;--line:#7c8cff;--cat:#ff7ad9;--dog:#4de1c1;--mut:#8c96c8;--shadow:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Palatino Linotype',serif;min-height:100vh;display:flex;flex-direction:column;
+background-image:radial-gradient(var(--mut) .6px,transparent .6px);background-size:22px 22px;background-attachment:fixed}
+header,footer{padding:14px 28px;display:flex;justify-content:space-between;align-items:center;font-family:'Trebuchet MS',sans-serif;font-size:14px;letter-spacing:.04em;border-bottom:3px solid var(--line);background:var(--card)}
+footer{border-bottom:0;border-top:3px solid var(--line);margin-top:auto;font-size:13px}
+.ver{font-family:Consolas,monospace;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:99px}
+#banner{display:none;text-align:center;padding:8px;background:var(--cat);color:#fff;font-family:'Trebuchet MS',sans-serif;font-weight:bold}
+main{max-width:980px;margin:0 auto;padding:26px 18px;width:100%}
+h1{font-size:clamp(30px,5vw,52px);margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 22px;font-style:italic}
+.match{border:3px solid var(--line);background:var(--card);padding:12px 18px;box-shadow:6px 6px 0 var(--shadow);margin-bottom:26px;font-family:'Trebuchet MS',sans-serif}
+.match b{color:var(--cat)}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.side{border:3px solid var(--line);background:var(--card);box-shadow:6px 6px 0 var(--shadow);padding:18px;text-align:center}
+.side svg{width:min(210px,70%);height:auto}
+.side h2{margin:6px 0;font-size:26px}
+.big{font-size:48px;font-weight:bold;font-family:'Trebuchet MS',sans-serif}
+button{font:bold 17px 'Trebuchet MS',sans-serif;border:3px solid var(--line);background:var(--c);color:#fff;padding:10px 26px;cursor:pointer;box-shadow:4px 4px 0 var(--shadow);transition:transform .08s}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.cat{--c:var(--cat)}.dog{--c:var(--dog)}
+body[data-theme=midnight] button{color:#0b1020}
+.bar{height:34px;border:3px solid var(--line);background:var(--card);display:flex;margin:26px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .6s}
+#bc{background:var(--cat)}#bd{background:var(--dog)}
+.pct{display:flex;justify-content:space-between;font-family:'Trebuchet MS',sans-serif;font-weight:bold}
+.meta{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-family:Consolas,monospace;font-size:13px}
+.meta div{border:2px dashed var(--mut);padding:8px 12px;background:var(--card)}.meta span{color:var(--mut);display:block;font-size:11px}
+#trend{display:none;margin-top:26px;border:3px solid var(--line);background:var(--card);padding:14px 18px;box-shadow:6px 6px 0 var(--shadow)}
+#trend h3{margin:0 0 8px;font-family:'Trebuchet MS',sans-serif}
+@media(max-width:640px){.arena{grid-template-columns:1fr}}
+</style></head>
+<body data-theme="classic">
+<div id="banner"></div>
+<header><strong id="ttl">Cats vs Dogs Arena</strong><span>Arnav Narula · MCA · 2547115</span><span class="ver" id="ver">v?</span></header>
+<main>
+<h1 id="h1">Cats vs Dogs Arena</h1><p class="sub">One vote at a time. The score is shared by every pod through Redis.</p>
+<div class="match">Current matchup: <b id="mu">...</b></div>
+<div class="arena">
+<div class="side"><svg viewBox="0 0 200 200" aria-label="cat"><g stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" style="color:var(--ink)">
+<path d="M40 90 L48 25 L88 58 Q100 54 112 58 L152 25 L160 90 Q172 120 150 152 Q100 190 50 152 Q28 120 40 90Z" fill="var(--cat)"/>
+<path d="M54 48 L70 62 M146 48 L130 62" /><ellipse cx="76" cy="100" rx="9" ry="12" fill="#fff"/><ellipse cx="124" cy="100" rx="9" ry="12" fill="#fff"/>
+<path d="M76 94v12M124 94v12" stroke-width="6"/><path d="M92 120 L108 120 L100 130Z" fill="var(--ink)"/><path d="M100 130 Q92 142 82 136 M100 130 Q108 142 118 136"/>
+<path d="M30 118 L68 126 M30 138 L68 132 M170 118 L132 126 M170 138 L132 132" stroke-width="3"/></g></svg>
+<h2>Team Cat</h2><div class="big" id="nc">0</div><button class="cat" onclick="vote('cat')">Vote Cat</button></div>
+<div class="side"><svg viewBox="0 0 200 200" aria-label="dog"><g stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none" style="color:var(--ink)">
+<path d="M58 62 Q100 36 142 62 Q150 130 128 158 Q100 176 72 158 Q50 130 58 62Z" fill="var(--dog)"/>
+<path d="M58 66 Q22 70 24 128 Q28 150 52 136 Q60 110 58 66Z" fill="var(--ink)"/><path d="M142 66 Q178 70 176 128 Q172 150 148 136 Q140 110 142 66Z" fill="var(--ink)"/>
+<circle cx="80" cy="95" r="8" fill="#fff"/><circle cx="120" cy="95" r="8" fill="#fff"/><circle cx="80" cy="96" r="3" fill="var(--ink)"/><circle cx="120" cy="96" r="3" fill="var(--ink)"/>
+<ellipse cx="100" cy="132" rx="26" ry="18" fill="#fff"/><ellipse cx="100" cy="124" rx="10" ry="7" fill="var(--ink)"/>
+<path d="M100 131 V142 M100 142 Q90 150 82 144 M100 142 Q110 150 118 144"/><path d="M92 152 Q100 172 108 152 Z" fill="#ff7a8a"/></g></svg>
+<h2>Team Dog</h2><div class="big" id="nd">0</div><button class="dog" onclick="vote('dog')">Vote Dog</button></div>
+</div>
+<div class="bar"><i id="bc" style="width:50%"></i><i id="bd" style="width:50%"></i></div>
+<div class="pct"><span id="pc">50%</span><span id="pd">50%</span></div>
+<div id="trend"><h3>Vote trend (last 200 votes, cumulative)</h3><svg id="tsvg" viewBox="0 0 600 120" width="100%" height="120"></svg></div>
+<div class="meta"><div><span>served by pod</span><b id="pod">-</b></div><div><span>version</span><b id="v2">-</b></div><div><span>commit</span><b id="cm">-</b></div><div><span>store / credential loaded</span><b id="st">-</b></div></div>
+</main>
+<footer><span>Arnav's Cats vs Dogs Arena</span><span>Arnav Narula · MCA · 2547115</span></footer>
+<script>
+const $=id=>document.getElementById(id);let showTrend=false;
+async function info(){const j=await (await fetch('/api/info')).json();document.body.dataset.theme=j.theme;
+$('ttl').textContent=j.app;$('h1').textContent=j.app;document.title=j.app;$('ver').textContent='v'+j.version;$('pod').textContent=j.pod;$('v2').textContent=j.version;$('cm').textContent=j.commit;
+$('st').textContent=j.store+' / '+j.credentialLoaded;if(j.banner){$('banner').style.display='block';$('banner').textContent=j.banner}
+showTrend=j.trend;$('trend').style.display=j.trend?'block':'none'}
+async function score(){try{const s=await (await fetch('/api/score')).json();$('nc').textContent=s.cat;$('nd').textContent=s.dog;$('mu').textContent=s.matchup;
+const t=s.cat+s.dog||1,c=Math.round(s.cat*100/t);$('bc').style.width=(t==1&&!s.cat&&!s.dog?50:c)+'%';$('bd').style.width=(t==1&&!s.cat&&!s.dog?50:100-c)+'%';$('pc').textContent='Cat '+(s.cat+s.dog?c:50)+'%';$('pd').textContent='Dog '+(s.cat+s.dog?100-c:50)+'%';
+if(showTrend){const p=(await (await fetch('/api/trend')).json()).points;const m=Math.max(1,...p.map(a=>Math.max(a.cat,a.dog)));const pl=k=>p.map((a,i)=>(20+i*(560/Math.max(1,p.length-1)))+','+(105-a[k]*90/m)).join(' ');
+$('tsvg').innerHTML=p.length?`<polyline fill="none" stroke="var(--cat)" stroke-width="4" points="${pl('cat')}"/><polyline fill="none" stroke="var(--dog)" stroke-width="4" points="${pl('dog')}"/>`:'<text x="20" y="60" fill="var(--mut)">No votes yet</text>'}}catch(e){}}
+async function vote(c){await fetch('/api/vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({choice:c})});score()}
+info();score();setInterval(score,3000);
+</script></body></html>
