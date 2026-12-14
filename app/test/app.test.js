@@ -9,3 +9,4 @@ test('health', async () => { const r = await fetch(base + '/health'); assert.str
 test('info', async () => { const j = await (await fetch(base + '/api/info')).json(); assert.strictEqual(j.rollNo, '2547115'); assert.ok(j.pod); });
 test('vote', async () => { const r = await post({ choice: 'cat' }); assert.strictEqual(r.status, 200); const s = await (await fetch(base + '/api/score')).json(); assert.strictEqual(s.cat, 1); });
 test('invalid vote 400', async () => { assert.strictEqual((await post({ choice: 'fish' })).status, 400); });
+test('demo: deliberately failing check', () => { assert.strictEqual(1 + 1, 3); });
