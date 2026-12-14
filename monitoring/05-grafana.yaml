@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana, namespace: monitoring-arnav}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata: {labels: {app: grafana}}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "true"}
+            - {name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: Viewer}
+          ports: [{containerPort: 3000}]
+          resources: {requests: {cpu: 20m, memory: 128Mi}, limits: {cpu: 500m, memory: 384Mi}}
+          volumeMounts:
+            - {name: ds, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: prov, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: dash, mountPath: /var/lib/grafana/dashboards}
+      volumes:
+        - {name: ds, configMap: {name: grafana-datasource}}
+        - {name: prov, configMap: {name: grafana-provider}}
+        - {name: dash, configMap: {name: grafana-dashboard}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grafana, namespace: monitoring-arnav}
+spec:
+  type: LoadBalancer
+  selector: {app: grafana}
+  ports: [{port: 3005, targetPort: 3000}]

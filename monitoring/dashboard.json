@@ -1,0 +1,213 @@
+{
+ "uid": "arnav-cvd",
+ "title": "Arnav Narula 2547115 - Cats vs Dogs Operations",
+ "panels": [
+  {
+   "id": 1,
+   "title": "Pods available",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(kube_deployment_status_replicas_available{namespace=\"cvd-helm\",deployment=\"arnav-cvd-app\"}) or vector(0)",
+     "legendFormat": "pods",
+     "refId": "p"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "graphMode": "area"
+   }
+  },
+  {
+   "id": 2,
+   "title": "Pods available over time",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 18,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(kube_deployment_status_replicas_available{namespace=\"cvd-helm\",deployment=\"arnav-cvd-app\"}) or vector(0)",
+     "legendFormat": "available pods",
+     "refId": "a"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "CPU (cores)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"cvd-helm\",container=\"app\"}[1m])) or vector(0)",
+     "legendFormat": "app CPU",
+     "refId": "a"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Memory",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(container_memory_working_set_bytes{namespace=\"cvd-helm\",container=\"app\"}) or vector(0)",
+     "legendFormat": "app memory",
+     "refId": "a"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes",
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Request rate (req/s)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(http_requests_total[1m])) or vector(0)",
+     "legendFormat": "requests per second",
+     "refId": "r"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Votes",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "targets": [
+    {
+     "expr": "sum(cvd_votes_total{choice=\"cat\"}) or vector(0)",
+     "legendFormat": "cats",
+     "refId": "c"
+    },
+    {
+     "expr": "sum(cvd_votes_total{choice=\"dog\"}) or vector(0)",
+     "legendFormat": "dogs",
+     "refId": "d"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0
+    },
+    "overrides": []
+   }
+  }
+ ],
+ "time": {
+  "from": "now-10m",
+  "to": "now"
+ },
+ "refresh": "10s",
+ "schemaVersion": 39,
+ "timezone": "browser"
+}

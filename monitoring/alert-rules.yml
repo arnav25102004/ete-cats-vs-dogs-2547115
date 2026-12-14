@@ -1,0 +1,23 @@
+groups:
+  - name: arnav-cats-vs-dogs
+    rules:
+      - alert: CatsVsDogsDown
+        expr: (sum(kube_deployment_status_replicas_available{namespace="cvd-helm",deployment="arnav-cvd-app"}) or vector(0)) < 1
+        for: 30s
+        labels: {severity: critical, owner: arnav-narula}
+        annotations: {summary: "Cats vs Dogs has no available pod"}
+      - alert: HighMemory
+        expr: max by (pod) (container_memory_working_set_bytes{namespace="cvd-helm",container="app"}) > 100 * 1024 * 1024
+        for: 30s
+        labels: {severity: warning, owner: arnav-narula}
+        annotations: {summary: "Pod {{ $labels.pod }} memory above 100 MiB"}
+      - alert: HighCPU
+        expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="cvd-helm",container="app"}[1m])) > 0.2
+        for: 1m
+        labels: {severity: warning, owner: arnav-narula}
+        annotations: {summary: "Pod {{ $labels.pod }} CPU above 0.2 cores"}
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[1m])) / sum(rate(http_requests_total[1m])) > 0.05
+        for: 1m
+        labels: {severity: warning, owner: arnav-narula}
+        annotations: {summary: "More than 5 percent of requests return 5xx"}

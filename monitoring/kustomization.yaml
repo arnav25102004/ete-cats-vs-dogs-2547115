@@ -1,0 +1,16 @@
+resources:
+  - 00-namespace.yaml
+  - 01-rbac.yaml
+  - 02-kube-state-metrics.yaml
+  - 03-prometheus.yaml
+  - 04-alertmanager.yaml
+  - 05-grafana.yaml
+  - 06-opsdesk.yaml
+generatorOptions: {disableNameSuffixHash: true}
+configMapGenerator:
+  - {name: prometheus-config, namespace: monitoring-arnav, files: [prometheus.yml, alert-rules.yml]}
+  - {name: alertmanager-config, namespace: monitoring-arnav, files: [alertmanager.yml]}
+  - {name: opsdesk-code, namespace: monitoring-arnav, files: [opsdesk.py]}
+  - {name: grafana-datasource, namespace: monitoring-arnav, files: [grafana-datasource.yml]}
+  - {name: grafana-provider, namespace: monitoring-arnav, files: [grafana-dashboards.yml]}
+  - {name: grafana-dashboard, namespace: monitoring-arnav, files: [dashboard.json]}

@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: alertmanager, namespace: monitoring-arnav}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: alertmanager}}
+  template:
+    metadata: {labels: {app: alertmanager}}
+    spec:
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.34.0
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 9093}]
+          resources: {requests: {cpu: 20m, memory: 32Mi}, limits: {cpu: 200m, memory: 128Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/alertmanager}
+      volumes:
+        - {name: config, configMap: {name: alertmanager-config}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: alertmanager, namespace: monitoring-arnav}
+spec:
+  type: LoadBalancer
+  selector: {app: alertmanager}
+  ports: [{port: 9093, targetPort: 9093}]
